@@ -33,24 +33,6 @@
         border-radius: 50%;
         margin: 36px;
         box-shadow: inset 0px 0px 32px rgb(0, 0, 0);
-        /* 圆环宽度 */
-        // background:
-        //     conic-gradient(from 0deg at 50% 50%,
-        //         /* 从12点方向开始，中心点居中 */
-        //         #dcdcdc 0deg,
-        //         #333 45deg,
-        //         #dcdcdc 90deg,
-        //         #333 135deg,
-        //         #dcdcdc 180deg,
-        //         #333 215deg,
-        //         #dcdcdc 270deg,
-        //         #333 315deg,
-        //         #dcdcdc 360deg);
-        // mask:
-        //     linear-gradient(#fff 0 0) content-box,
-        //     linear-gradient(#fff 0 0);
-        // mask-composite: exclude;
-        // animation: rotate 300s linear infinite;
     }
 
     .metalRing {
@@ -110,6 +92,19 @@
     }
 }
 
+.mask {
+    position: absolute;
+    background: #211F1F;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    clip-path: ellipse(35% 20% at 50% 90%);
+    z-index: 1;
+    filter: blur(4px);
+    opacity: .8;
+}
+
 .content {
     height: 100%;
     width: 100%;
@@ -121,10 +116,31 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-end;
     flex-wrap: nowrap;
     align-content: center;
     gap: 24px;
+    // 阻止冒泡
+    pointer-events: none;
+
+    .time {
+        display: flex;
+        width: 100%;
+        justify-content: center;
+        font-size: 36px;
+        flex-direction: column;
+        align-content: center;
+        flex-wrap: wrap;
+
+        .date {
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            color: chocolate;
+            font-family: 'DIN';
+        }
+    }
 
 }
 
