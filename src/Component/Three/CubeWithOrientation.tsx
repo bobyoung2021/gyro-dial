@@ -1,25 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import React, { ReactNode, useEffect, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
-
 import * as THREE from 'three'
 
-
-export const Three = () => {
-    return (
-        <Canvas>
-            <ambientLight intensity={Math.PI / 2} />
-            <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
-            <pointLight position={[-10, -10, -10]} decay={0} intensity={Math.PI} />
-            <CubeWithOrientation />
-            <CubeWithOrientation />
-        </Canvas>
-    )
+export interface CubeWithOrientationProps {
+    children?: ReactNode;  // 接收任意React子元素
 }
 
-
-const CubeWithOrientation = () => {
-    const cubeRef = useRef<THREE.Mesh>(null);
+export const CubeWithOrientation: React.FC<CubeWithOrientationProps> = ({ children }) => {
+    const groupRef = useRef<THREE.Group>(null);  // 改用Group来包裹子元素
     const [permissionGranted, setPermissionGranted] = useState(false);
     const [isIOS, setIsIOS] = useState(false);
     const orientation = useRef({
@@ -29,34 +18,35 @@ const CubeWithOrientation = () => {
         isSupported: true,
     });
 
-    // Detect iOS device
+    // 检测iOS设备
     useEffect(() => {
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
         setIsIOS(isIOS);
 
-        // For non-iOS devices or if permission is already granted (like in desktop browsers)
         if (!isIOS) {
             setPermissionGranted(true);
         }
     }, []);
 
-    // Request permission for iOS
+    // 请求权限
     const requestPermission = async () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if (typeof (DeviceMotionEvent as any).requestPermission === 'function') {
             try {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const response = await (DeviceMotionEvent as any).requestPermission();
                 if (response === 'granted') {
                     setPermissionGranted(true);
                     startListening();
                 }
             } catch (err) {
-                console.error('Permission request failed:', err);
+                console.error('权限请求失败:', err);
                 orientation.current.isSupported = false;
             }
         }
     };
 
-    // Start listening to device orientation
+    // 开始监听陀螺仪
     const startListening = () => {
         if (window.DeviceOrientationEvent) {
             const handler = (event: DeviceOrientationEvent) => {
@@ -75,7 +65,7 @@ const CubeWithOrientation = () => {
         }
     };
 
-    // Initialize listener if permission is already granted (non-iOS)
+    // 初始化监听
     useEffect(() => {
         if (permissionGranted && !isIOS) {
             const cleanup = startListening();
@@ -83,13 +73,13 @@ const CubeWithOrientation = () => {
         }
     }, [permissionGranted, isIOS]);
 
-    // Animation loop
+    // 动画循环
     useFrame(() => {
-        if (cubeRef.current && orientation.current.isSupported && permissionGranted) {
-            cubeRef.current.rotation.set(
-                orientation.current.beta,   // X axis rotation (front/back tilt)
-                orientation.current.alpha,  // Y axis rotation (horizontal rotation)
-                -orientation.current.gamma  // Z axis rotation (left/right tilt, inverted)
+        if (groupRef.current && orientation.current.isSupported && permissionGranted) {
+            groupRef.current.rotation.set(
+                orientation.current.beta,
+                orientation.current.alpha,
+                -orientation.current.gamma
             );
         }
     });
@@ -100,8 +90,7 @@ const CubeWithOrientation = () => {
 
     if (isIOS && !permissionGranted) {
         return (
-            <Html position={[-3, 0, 0]} center>
-                <div style={{ color: 'red' }}>请在iOS设备上允许陀螺仪</div>
+            <Html center>
                 <button
                     onClick={requestPermission}
                     style={{
@@ -120,14 +109,14 @@ const CubeWithOrientation = () => {
     }
 
     return (
-        <mesh ref={cubeRef}>
-            <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial color="hotpink" />
-        </mesh>
+        <group ref={groupRef}>
+            {children ? children : (
+                <mesh>
+                    <boxGeometry args={[1, 1, 1]} />
+                    <meshStandardMaterial color="hotpink" />
+                </mesh>
+            )}
+        </group>
     );
 };
-
-export default CubeWithOrientation;
-
-
 
