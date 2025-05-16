@@ -1,15 +1,14 @@
-import { useLoader } from '@react-three/fiber'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import src from '@/assets/plane.glb'
+import { useGLTF } from '@react-three/drei'
+import GlbSrc from '../../assets/plane.glb'
 
-
-export const Model = () => {
-    const gltf = useLoader(GLTFLoader, src)
-    return <primitive object={gltf.scene} />
+export const Model = (props: any) => {
+    const { nodes, materials } = useGLTF(GlbSrc)
     return (
-        <mesh >
-            <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial color="red" />
-        </mesh>
+        <group {...props} dispose={null}>
+            <mesh geometry={nodes.PUSHILIN_Plane_Circle000.geometry} material={materials.plane} />
+            <mesh geometry={nodes.PUSHILIN_Plane_Circle001.geometry} material={materials.plane} position={[1.086, 0.229, -0.003]} />
+        </group>
     )
 }
+
+useGLTF.preload(GlbSrc)
