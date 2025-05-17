@@ -5,18 +5,12 @@ import * as THREE from 'three';
 
 interface GyroControlledModelProps {
     children?: React.ReactNode;
-    maxPitch?: number;   // 前后倾斜最大角度（度）
-    maxRoll?: number;    // 左右倾斜最大角度（度）
-    maxYaw?: number;     // 水平旋转最大角度（度）
     damping?: number;    // 阻尼系数（0.1~0.5）
     initialPosition?: [number, number, number];
 }
 
 const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
     children,
-    maxPitch = 45,
-    maxRoll = 45,
-    maxYaw = 90,
     damping = 0.15,
     initialPosition = [0, 0, 0]
 }) => {
@@ -71,35 +65,23 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
         const handleOrientation = (e: DeviceOrientationEvent) => {
             if (!groupRef.current) return;
 
-            // 1. 转换角度并限制范围（带平滑滤波）
+            // 1. 转换角度（带平滑滤波）
             const smooth = (prev: number, curr: number) =>
                 prev * 0.7 + curr * 0.3; // 低通滤波系数
 
-            const pitch = THREE.MathUtils.clamp(
-                smooth(
-                    targetQuat.current.x,
-                    THREE.MathUtils.degToRad(e.beta || 0)
-                ),
-                -THREE.MathUtils.degToRad(maxPitch),
-                THREE.MathUtils.degToRad(maxPitch)
+            const pitch = smooth(
+                targetQuat.current.x,
+                THREE.MathUtils.degToRad(e.beta || 0)
             );
 
-            const yaw = THREE.MathUtils.clamp(
-                smooth(
-                    targetQuat.current.y,
-                    THREE.MathUtils.degToRad(e.alpha || 0)
-                ),
-                -THREE.MathUtils.degToRad(maxYaw),
-                THREE.MathUtils.degToRad(maxYaw)
+            const yaw = smooth(
+                targetQuat.current.y,
+                THREE.MathUtils.degToRad(e.alpha || 0)
             );
 
-            const roll = THREE.MathUtils.clamp(
-                smooth(
-                    targetQuat.current.z,
-                    -THREE.MathUtils.degToRad(e.gamma || 0)
-                ),
-                -THREE.MathUtils.degToRad(maxRoll),
-                THREE.MathUtils.degToRad(maxRoll)
+            const roll = smooth(
+                targetQuat.current.z,
+                -THREE.MathUtils.degToRad(e.gamma || 0)
             );
 
             // 2. 转换为四元数（避免万向节死锁）
@@ -122,7 +104,7 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
 
         window.addEventListener('deviceorientation', handleOrientation);
         return () => window.removeEventListener('deviceorientation', handleOrientation);
-    }, [permissionGranted, maxPitch, maxRoll, maxYaw]);
+    }, [permissionGranted]);
 
     // 动画循环（平滑过渡）
     useFrame(() => {
@@ -132,15 +114,6 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
         currentQuat.current.slerp(targetQuat.current, 1 - damping);
         groupRef.current.quaternion.copy(currentQuat.current);
     });
-
-    // // 重置方向
-    // const resetOrientation = () => {
-    //     targetQuat.current.identity();
-    //     currentQuat.current.identity();
-    //     if (groupRef.current) {
-    //         groupRef.current.quaternion.identity();
-    //     }
-    // };
 
     // 权限提示
     if (showPermissionButton) {

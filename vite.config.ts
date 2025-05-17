@@ -12,7 +12,10 @@ export default defineConfig({
   server: {
     host: '0.0.0.0', // 允许局域网访问
     port: 5173,      // 可选：指定端口（默认是 5173）
-    https: true,   // 需要开启https服务
+    https: {
+      key: './localhost-key.pem',
+      cert: './localhost.pem'
+    },   // 需要开启https服务
   },
   // 配置路径别名
   resolve: {
