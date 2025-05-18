@@ -1,8 +1,8 @@
 import { Canvas } from '@react-three/fiber'
 import { Model } from './Model'
-import { OrbitControls, PerspectiveCamera } from '@react-three/drei/core'
+import { Line, OrbitControls, PerspectiveCamera } from '@react-three/drei/core'
 import { useRef } from 'react'
-import { Color } from 'three'
+import { Bloom, EffectComposer, Select } from '@react-three/postprocessing'
 
 export const Three = () => {
     const cameraRef = useRef(null);
@@ -18,7 +18,7 @@ export const Three = () => {
 
     return (
         <Canvas onClick={handleOrientation}>
-            <color attach="background" args={[0x000000]} />
+            <color attach="background" args={[0x111111]} />
             <ambientLight intensity={Math.PI / 2} />
             <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
             <pointLight position={[-10, -10, -10]} decay={0} intensity={Math.PI} />
@@ -39,16 +39,62 @@ export const Three = () => {
                 ref={controlsRef}
                 target={[0, 0, 0]}
                 camera={cameraRef.current}
+                enabled={false}
             />
+            <TaperedDashedLine />
             {/* <GyroControlledModel
                 maxPitch={60}
                 maxRoll={30}
                 damping={0.1}
                 // initialPosition={[0, 0, -2]}
             > */}
-            <Model />
+            <Model scale={.8} />
             {/* </GyroControlledModel> */}
             {/* <Template /> */}
         </Canvas>
     )
 }
+
+function TaperedDashedLine() {
+    // 定义直线的起点和终点 (竖线，Y轴方向)
+    const points = [
+        [1.2, -5.8, -1.2], // 起点 (x, y, z)
+        [1.2, 2.8, -1.2]   // 终点 (x, y, z)
+    ].flat()      // 将数组展平为一维数组
+
+    // 创建透明度渐变 (两头不透明，中间透明)
+    const opacities = []
+    const segments = 10// 分段数
+    for (let i = 0; i <= segments; i++) {
+        const t = i / segments
+        // 使用二次函数创建两头高中间低的透明度曲线
+        const opacity = 1 - 4 * (t - 0.5) * (t - 0.5)
+        opacities.push(opacity, opacity, opacity) // 每个顶点三个分量
+    }
+
+    return (
+
+        <>
+            <EffectComposer multisampling={8} autoClear={false}>
+                <Bloom
+                    intensity={0.2}    // 发光强度
+                    luminanceThreshold={0} // 发光阈值
+                    luminanceSmoothing={0.9} // 发光平滑度
+                    height={300}    // 发光效果高度
+                />
+            </EffectComposer>
+
+            <Select enabled>
+                <Line
+                    points={points}
+                    color="white"
+                    lineWidth={3}
+                    dashed={true}
+                    dashSize={0.5}
+                    gapSize={0.3}
+                />
+            </Select>
+        </>
+    )
+}
+

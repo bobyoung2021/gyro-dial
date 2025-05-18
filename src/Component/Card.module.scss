@@ -1,0 +1,110 @@
+// PitchIndicator.module.scss
+.card {
+    display: flex;
+    justify-content: space-between;
+    background: none;
+    padding: 0 48px;
+}
+
+.pitchIndicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    // background-color: #000;
+    border-radius: 8px;
+    padding: 15px;
+    // box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.pitchLabel {
+    color: #ff9800;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.pitchLabel2 {
+    color: #00eeff;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.pitchValue {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 20px;
+    width: 14px;
+    height: 10px;
+}
+
+/* Corner elements */
+.corner {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-color: #fff;
+    border-style: solid;
+    border-width: 0;
+    opacity: 0.5;
+}
+
+.topLeft {
+    top: 0;
+    left: 0;
+    border-top-width: 2px;
+    border-left-width: 2px;
+}
+
+.topRight {
+    top: 0;
+    right: 0;
+    border-top-width: 2px;
+    border-right-width: 2px;
+}
+
+.bottomLeft {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+}
+
+.bottomRight {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+}
+
+.valueContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    * {
+        font-size: 12px !important;
+    }
+}
+
+.minusSign {
+    color: #fff;
+    font-size: 32px;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.numberValue {
+    color: #fff;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.degreeSymbol {
+    color: #fff;
+    font-size: 32px;
+    font-weight: bold;
+    margin-left: 2px;
+}

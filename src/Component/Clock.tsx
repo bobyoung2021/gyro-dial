@@ -1,3 +1,4 @@
+import PitchIndicator from './Card';
 import styles from './Clock.module.scss';
 import { Three } from './Three';
 
@@ -31,20 +32,21 @@ const Clock: React.FC<ClockProps> = (currentTime) => {
             <div className={styles.background}
                 children={
                     // <iframe src={splineUrl} frameBorder='0' width='100%' height='100%'></iframe>
-                    <Three/>
+                    <Three />
                 }
             />
-            <div className={styles.mask} />
+            {/* <div className={styles.mask} /> */}
             {/* <div className={styles.ring} >
                 <div className={styles.ringShadow} />
                 <div className={styles.blackRing} />
                 <div className={styles.metalRing} />
             </div> */}
             <div className={styles.content}>
-                <div className={styles.time}>
+                <PitchIndicator />
+                {/* <div className={styles.time}>
                     <div >{`${String(hours).padStart(2, '0')} : ${String(minutes).padStart(2, '0')}`}</div>
                     <div className={styles.date}>{`${month} ${date}`}</div>
-                </div>
+                </div> */}
             </div>
 
         </div>
