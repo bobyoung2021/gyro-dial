@@ -1,6 +1,6 @@
 import { useLoader } from '@react-three/fiber'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import GlbSrc from '../../assets/zi1.glb'
+import GlbSrc from '../../assets/zi2.glb'
 
 export const Car = () => {
   const gltf = useLoader(GLTFLoader, GlbSrc)

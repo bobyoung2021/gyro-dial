@@ -20,9 +20,11 @@ export const Three = () => {
     return (
         <Canvas onClick={handleOrientation}>
             <color attach="background" args={[0x111111]} />
-            <ambientLight intensity={Math.PI / 2} />
+            <ambientLight intensity={10} />
             <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
-            <pointLight position={[-10, -10, -10]} decay={0} intensity={Math.PI} />
+            <pointLight position={[2, 10, 0]} decay={0} intensity={1} />
+            <pointLight position={[0, 4, 0 - 2]} decay={0} intensity={.5} />
+            {/* <spotLight position={[0, -4, -2]} decay={0} intensity={200} color={0xff00ff} /> */}
             <PerspectiveCamera
                 makeDefault
                 ref={cameraRef}
@@ -49,7 +51,7 @@ export const Three = () => {
                 damping={0.1}
                 // initialPosition={[0, 0, -2]}
             > */}
-            <Model scale={.8} />
+            <Model scale={1.4} />
             {/* </GyroControlledModel> */}
             {/* <Template /> */}
             <Environment
@@ -57,7 +59,7 @@ export const Three = () => {
                 backgroundBlurriness={.1} // optional blur factor between 0 and 1 (default: 0, only works with three 0.146 and up)
                 backgroundIntensity={1} // optional intensity factor (default: 1, only works with three 0.163 and up)
                 backgroundRotation={[0, Math.PI / 4, 0]} // optional rotation (default: 0, only works with three 0.163 and up)
-                environmentIntensity={.05} // optional intensity factor (default: 1, only works with three 0.163 and up)
+                environmentIntensity={.2} // optional intensity factor (default: 1, only works with three 0.163 and up)
                 environmentRotation={[0, Math.PI / 2, 0]} // optional rotation (default: 0, only works with three 0.163 and up)
                 files={hdrUrl}
             />
@@ -68,7 +70,7 @@ export const Three = () => {
 function TaperedDashedLine() {
     // 定义直线的起点和终点 (竖线，Y轴方向)
     const points = [
-        [1.2, -5.8, -1.2], // 起点 (x, y, z)
+        [1.2, -8.8, -1.2], // 起点 (x, y, z)
         [1.2, 2.8, -1.2]   // 终点 (x, y, z)
     ].flat()      // 将数组展平为一维数组
 
@@ -87,7 +89,7 @@ function TaperedDashedLine() {
         <>
             <EffectComposer multisampling={8} autoClear={false}>
                 <Bloom
-                    intensity={0.2}    // 发光强度
+                    intensity={0.18}    // 发光强度
                     luminanceThreshold={0} // 发光阈值
                     luminanceSmoothing={0.9} // 发光平滑度
                     height={300}    // 发光效果高度
@@ -98,7 +100,7 @@ function TaperedDashedLine() {
                 <Line
                     points={points}
                     color="white"
-                    lineWidth={3}
+                    lineWidth={2}
                     dashed={true}
                     dashSize={0.5}
                     gapSize={0.3}
