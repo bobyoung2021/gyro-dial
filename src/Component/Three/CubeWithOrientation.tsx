@@ -7,8 +7,14 @@ import { useAtom } from 'jotai';
 
 interface GyroControlledModelProps {
     children?: React.ReactNode;
-    damping?: number;    // 阻尼系数（0.1~0.5）
+    damping?: number;
     initialPosition?: [number, number, number];
+}
+
+interface CalibrationOffsets {
+    pitch: number;
+    roll: number;
+    yaw: number;
 }
 
 const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
@@ -17,13 +23,13 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
     initialPosition = [0, 0, 0]
 }) => {
     const groupRef = useRef<THREE.Group>(null);
-    const targetQuat = useRef(new THREE.Quaternion());
-    const currentQuat = useRef(new THREE.Quaternion());
     const [permissionGranted, setPermissionGranted] = useState(false);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [isIOS, setIsIOS] = useState(false);
     const [showPermissionButton, setShowPermissionButton] = useState(false);
-    const [, setValue] = useAtom(valueAtom)
+    const [isIOS, setIsIOS] = useState(false);
+    const [offsets, setOffsets] = useState<CalibrationOffsets>({ pitch: 0, roll: 0, yaw: 0 });
+    const [, setValue] = useAtom(valueAtom);
+    // 保存当前传感器的原始读数，用于校准
+    const currentSensorRef = useRef({ beta: 0, gamma: 0, alpha: 0 });
 
     // 检测设备和初始化
     useEffect(() => {
@@ -38,7 +44,6 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
         }
 
         // iOS需要检查是否已有权限
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if (typeof (DeviceMotionEvent as any).requestPermission === 'function') {
             setShowPermissionButton(true);
         } else {
@@ -50,7 +55,7 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
     const requestPermission = async () => {
         try {
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
+            // @ts-ignore - iOS特有API
             const response = await DeviceMotionEvent.requestPermission();
             if (response === 'granted') {
                 setPermissionGranted(true);
@@ -61,70 +66,72 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
         }
     };
 
+    // 校准函数 - 将当前位置设为水平(0度)
+    const calibrateToZero = () => {
+        // 使用当前传感器读数作为偏移量
+        // 这样当设备处于这个位置时，pitch将为0
+        setOffsets({
+            pitch: -currentSensorRef.current.beta, // 使beta读数在此位置为0
+            roll: -currentSensorRef.current.gamma, // 使gamma读数在此位置为0
+            yaw: 0 // 通常不需要校准yaw
+        });
+    };
+
     // 处理陀螺仪数据
     useEffect(() => {
-        if (!permissionGranted) return;
+        if (!permissionGranted || !groupRef.current) return;
 
         const handleOrientation = (e: DeviceOrientationEvent) => {
             if (!groupRef.current) return;
 
-            // 1. 转换角度（带平滑滤波）
-            const smooth = (prev: number, curr: number) =>
-                prev * 0.7 + curr * 0.3; // 低通滤波系数
+            // 存储当前传感器原始读数
+            currentSensorRef.current = {
+                beta: e.beta || 0,
+                gamma: e.gamma || 0,
+                alpha: e.alpha || 0
+            };
 
-            const pitch = smooth(
-                targetQuat.current.x,
-                THREE.MathUtils.degToRad(e.beta || 0)
-            );
-            const yaw = smooth(
-                targetQuat.current.y,
-                THREE.MathUtils.degToRad(e.alpha || 0)
-            );
-            const roll = smooth(
-                targetQuat.current.z,
-                -THREE.MathUtils.degToRad(e.gamma || 0)
-            );
+            // 应用校准偏移（iOS通常需要额外-9度修正）
+            const basePitchOffset = isIOS ? -9 : 0;
+            const pitch = THREE.MathUtils.degToRad((e.beta || 0) + offsets.pitch + basePitchOffset);
+            const yaw = THREE.MathUtils.degToRad(e.alpha || 0);
+            const roll = -THREE.MathUtils.degToRad((e.gamma || 0) + offsets.roll);
 
-            // 2. 转换为四元数（避免万向节死锁）
-            const quatX = new THREE.Quaternion().setFromAxisAngle(
-                new THREE.Vector3(1, 0, 0), pitch
-            );
-            const quatY = new THREE.Quaternion().setFromAxisAngle(
-                new THREE.Vector3(0, 1, 0), yaw
-            );
-            const quatZ = new THREE.Quaternion().setFromAxisAngle(
-                new THREE.Vector3(0, 0, 1), roll
-            );
+            // 直接设置旋转（使用YXZ顺序避免万向锁）
+            groupRef.current.rotation.set(pitch, yaw, roll, 'YXZ');
 
-            // 3. 合并旋转（顺序：Y -> X -> Z）
-            targetQuat.current
-                .copy(quatY)
-                .multiply(quatX)
-                .multiply(quatZ);
-
-            // 4. 将四元数转换为欧拉角（旋转角度）
-            const euler = new THREE.Euler().setFromQuaternion(targetQuat.current);
-
-            // 5. 转换为角度值并更新状态
-            setValue(prev => ({
-                ...prev,
-                rollValue: Math.floor(THREE.MathUtils.radToDeg(euler.z)),  // 绕Z轴的旋转（Roll）
-                pitchValue: Math.floor(THREE.MathUtils.radToDeg(euler.x)),   // 绕X轴的旋转（Pitch）
-                yawValue: Math.floor(THREE.MathUtils.radToDeg(euler.y))     // 绕Y轴的旋转（Yaw）
-            }));
+            // 更新显示值
+            setValue({
+                pitchValue: Math.floor(THREE.MathUtils.radToDeg(pitch)),
+                yawValue: Math.floor(THREE.MathUtils.radToDeg(yaw)),
+                rollValue: Math.floor(THREE.MathUtils.radToDeg(roll))
+            });
         };
 
         window.addEventListener('deviceorientation', handleOrientation);
         return () => window.removeEventListener('deviceorientation', handleOrientation);
-    }, [permissionGranted]);
+    }, [permissionGranted, offsets, isIOS]);
 
     // 动画循环（平滑过渡）
     useFrame(() => {
         if (!groupRef.current || !permissionGranted) return;
 
-        // 使用球面线性插值（Slerp）
-        currentQuat.current.slerp(targetQuat.current, 1 - damping);
-        groupRef.current.quaternion.copy(currentQuat.current);
+        // 使用线性插值实现平滑
+        groupRef.current.rotation.x = THREE.MathUtils.lerp(
+            groupRef.current.rotation.x,
+            groupRef.current.rotation.x,
+            1 - damping
+        );
+        groupRef.current.rotation.y = THREE.MathUtils.lerp(
+            groupRef.current.rotation.y,
+            groupRef.current.rotation.y,
+            1 - damping
+        );
+        groupRef.current.rotation.z = THREE.MathUtils.lerp(
+            groupRef.current.rotation.z,
+            groupRef.current.rotation.z,
+            1 - damping
+        );
     });
 
     // 权限提示
@@ -136,9 +143,11 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
                     color: 'white',
                     padding: '20px',
                     borderRadius: '10px',
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    maxWidth: '300px'
                 }}>
-                    <p>需要陀螺仪权限</p>
+                    <h3>需要陀螺仪权限</h3>
+                    <p>此功能需要访问设备的方向传感器</p>
                     <button
                         onClick={requestPermission}
                         style={{
@@ -148,10 +157,25 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
                             border: 'none',
                             borderRadius: '5px',
                             cursor: 'pointer',
+                            fontSize: '16px',
+                            margin: '10px'
+                        }}
+                    >
+                        授权访问
+                    </button>
+                    <button
+                        onClick={() => setPermissionGranted(false)}
+                        style={{
+                            padding: '10px 20px',
+                            background: 'transparent',
+                            color: 'white',
+                            border: '1px solid white',
+                            borderRadius: '5px',
+                            cursor: 'pointer',
                             fontSize: '16px'
                         }}
                     >
-                        授权访问陀螺仪
+                        暂不启用
                     </button>
                 </div>
             </Html>
@@ -162,23 +186,54 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
     if (!window.DeviceOrientationEvent) {
         return (
             <Html center>
-                <div style={{ color: 'red' }}>您的浏览器不支持陀螺仪API</div>
+                <div style={{
+                    background: 'rgba(255,0,0,0.2)',
+                    color: 'red',
+                    padding: '20px',
+                    borderRadius: '10px',
+                    border: '1px solid red'
+                }}>
+                    您的浏览器不支持陀螺仪API
+                </div>
             </Html>
         );
     }
 
     // 主渲染
     return (
-        <group
-            ref={groupRef}
-            position={initialPosition}
-            dispose={null}
-        >
+        <group ref={groupRef} position={initialPosition} onClick={calibrateToZero}>
             {children || (
-                <mesh>
-                    <boxGeometry args={[1, 1, 1]} />
-                    <meshStandardMaterial color="hotpink" />
-                </mesh>
+                <>
+                    <mesh>
+                        <boxGeometry args={[1, 1, 1]} />
+                        <meshStandardMaterial color="hotpink" />
+                    </mesh>
+                    <Html center>
+                        <div style={{
+                            position: 'absolute',
+                            bottom: '20px',
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '10px'
+                        }}>
+                            <button
+                                onClick={calibrateToZero}
+                                style={{
+                                    padding: '8px 16px',
+                                    background: 'rgba(0,0,0,0.7)',
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '4px',
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                将当前位置设为水平(0度)
+                            </button>
+                        </div>
+                    </Html>
+                </>
             )}
         </group>
     );
