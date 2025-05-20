@@ -1,8 +1,9 @@
 import { Canvas } from '@react-three/fiber'
 import { Model } from './Model'
-import { Line, OrbitControls, PerspectiveCamera } from '@react-three/drei/core'
+import { Environment, Line, OrbitControls, PerspectiveCamera } from '@react-three/drei/core'
 import { useRef } from 'react'
 import { Bloom, EffectComposer, Select } from '@react-three/postprocessing'
+import hdrUrl from '../../assets/studio.hdr?url'
 
 export const Three = () => {
     const cameraRef = useRef(null);
@@ -51,6 +52,15 @@ export const Three = () => {
             <Model scale={.8} />
             {/* </GyroControlledModel> */}
             {/* <Template /> */}
+            <Environment
+                background={false} // can be true, false or "only" (which only sets the background) (default: false)
+                backgroundBlurriness={.1} // optional blur factor between 0 and 1 (default: 0, only works with three 0.146 and up)
+                backgroundIntensity={1} // optional intensity factor (default: 1, only works with three 0.163 and up)
+                backgroundRotation={[0, Math.PI / 4, 0]} // optional rotation (default: 0, only works with three 0.163 and up)
+                environmentIntensity={.05} // optional intensity factor (default: 1, only works with three 0.163 and up)
+                environmentRotation={[0, Math.PI / 2, 0]} // optional rotation (default: 0, only works with three 0.163 and up)
+                files={hdrUrl}
+            />
         </Canvas>
     )
 }

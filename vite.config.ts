@@ -27,5 +27,5 @@ export default defineConfig({
     ],
   },
   // 添加支持的3D格式
-  assetsInclude: ['**/*.glb', '**/*.gltf'], 
+  assetsInclude: ['**/*.glb', '**/*.gltf', "**/*.hdr"], 
 })
