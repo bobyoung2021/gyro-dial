@@ -14,15 +14,15 @@ interface ClockProps {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Clock: React.FC<ClockProps> = (currentTime) => {
 
-    const {
-        date,
-        month,
-        // lunarDate, // 添加农历日期,
-        // weekday,
-        hours,
-        minutes,
-        // seconds
-    } = currentTime;
+    // const {
+    //     date,
+    //     month,
+    //     // lunarDate, // 添加农历日期,
+    //     // weekday,
+    //     hours,
+    //     minutes,
+    //     // seconds
+    // } = currentTime;
     // 计算秒针旋转角度：每秒旋转 6 度
     // const secondRotation = seconds * 6;
     // const splineUrl = 'https://my.spline.design/plane-gPrjde9HnY0EVCDLcowwIe3p/'

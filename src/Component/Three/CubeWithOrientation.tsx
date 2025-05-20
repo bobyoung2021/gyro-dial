@@ -2,6 +2,8 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { valueAtom } from '../StateManager';
+import { useAtom } from 'jotai';
 
 interface GyroControlledModelProps {
     children?: React.ReactNode;
@@ -21,6 +23,7 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [isIOS, setIsIOS] = useState(false);
     const [showPermissionButton, setShowPermissionButton] = useState(false);
+    const [, setValue] = useAtom(valueAtom)
 
     // 检测设备和初始化
     useEffect(() => {
@@ -73,12 +76,10 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
                 targetQuat.current.x,
                 THREE.MathUtils.degToRad(e.beta || 0)
             );
-
             const yaw = smooth(
                 targetQuat.current.y,
                 THREE.MathUtils.degToRad(e.alpha || 0)
             );
-
             const roll = smooth(
                 targetQuat.current.z,
                 -THREE.MathUtils.degToRad(e.gamma || 0)
@@ -100,6 +101,17 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
                 .copy(quatY)
                 .multiply(quatX)
                 .multiply(quatZ);
+
+            // 4. 将四元数转换为欧拉角（旋转角度）
+            const euler = new THREE.Euler().setFromQuaternion(targetQuat.current);
+
+            // 5. 转换为角度值并更新状态
+            setValue(prev => ({
+                ...prev,
+                rollValue: Math.floor(THREE.MathUtils.radToDeg(euler.z)),  // 绕Z轴的旋转（Roll）
+                pitchValue: Math.floor(THREE.MathUtils.radToDeg(euler.x)),   // 绕X轴的旋转（Pitch）
+                yawValue: Math.floor(THREE.MathUtils.radToDeg(euler.y))     // 绕Y轴的旋转（Yaw）
+            }));
         };
 
         window.addEventListener('deviceorientation', handleOrientation);

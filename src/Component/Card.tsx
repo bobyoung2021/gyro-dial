@@ -1,29 +1,23 @@
 import React from 'react';
 import styles from './Card.module.scss';
+import { PitchIndicatorProps } from '../types';
+import { useAtomValue } from 'jotai';
+import { valueAtom } from './StateManager';
 
-interface PitchIndicatorProps {
-    value?: number;
-    label?: string;
-    value2?: number;
-    labell2?: string
-}
 
-const PitchIndicator: React.FC<PitchIndicatorProps> = ({
-    value = -7,
-    label = 'Pitch',
-    value2 = 19,
-    labell2 = 'Roll',
-}) => {
+
+const PitchIndicator: React.FC<PitchIndicatorProps> = () => {
+    const value = useAtomValue(valueAtom)
     // 确定符号
-    const isNegative = value < 0;
-    const absoluteValue = Math.abs(value);
-    const isNegative2 = value2 < 0;
-    const absoluteValue2 = Math.abs(value2);
+    const isNegative = value.pitchValue < 0;
+    const absoluteValue = Math.abs(value.pitchValue);
+    const isNegative2 = value.rollValue < 0;
+    const absoluteValue2 = Math.abs(value.rollValue);
 
     return (
         <div className={styles.card}>
             <div className={styles.pitchIndicator}>
-                <div className={styles.pitchLabel}>{label}</div>
+                <div className={styles.pitchLabel}>{value.pitchLabel}</div>
                 <div className={styles.pitchValue}>
                     <div className={`${styles.corner} ${styles.topLeft}`}></div>
                     <div className={`${styles.corner} ${styles.topRight}`}></div>
@@ -38,7 +32,7 @@ const PitchIndicator: React.FC<PitchIndicatorProps> = ({
                 </div>
             </div>
             <div className={styles.pitchIndicator}>
-                <div className={styles.pitchLabel2}>{labell2}</div>
+                <div className={styles.pitchLabel2}>{value.rollLabell}</div>
                 <div className={styles.pitchValue}>
                     <div className={`${styles.corner} ${styles.topLeft}`}></div>
                     <div className={`${styles.corner} ${styles.topRight}`}></div>

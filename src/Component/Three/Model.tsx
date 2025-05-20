@@ -12,19 +12,19 @@ export const Model = (props: any) => {
             </mesh>
             <mesh geometry={nodes.Circle002.geometry} material={nodes.Circle001.material} position={[0, -0.341, 0]} rotation={[Math.PI / 2, 0, 0]} scale={3.962} />
             <mesh geometry={nodes.Circle001.geometry} material={nodes.Circle001.material} position={[0, -0.341, 0]} rotation={[Math.PI / 2, 0, -Math.PI / 2]} scale={3.962} />
-            {/* <GyroControlledModel> */}
-            {/* car */}
-            <Car />
-            {/* platform  */}
-            <group >
-                <mesh geometry={nodes.platform_bar_orange.geometry} material={materials.emission_blue} position={[0, -0.341, 0]} rotation={[-Math.PI / 2, Math.PI / 2, 0]} scale={[0.059, 5.2, 0.059]} />
-                <mesh geometry={nodes.platform_bar_blue.geometry} material={materials.emission_red} position={[0, -0.341, 0]} rotation={[Math.PI, 0, Math.PI / 2]} scale={[0.059, 5.2, 0.059]} />
-                <mesh geometry={nodes.platform_内胎.geometry} material={materials['Material.002']} position={[0, -1, 0]} scale={[2.265, 1, 2.265]} >
-                    <mesh geometry={nodes.Cylinder003.geometry} material={materials['Material.001']} />
-                </mesh>
-            </group>
+            <GyroControlledModel>
+                {/* car */}
+                <Car />
+                {/* platform  */}
+                <group >
+                    <mesh geometry={nodes.platform_bar_orange.geometry} material={materials.emission_blue} position={[0, -0.341, 0]} rotation={[-Math.PI / 2, Math.PI / 2, 0]} scale={[0.059, 5.2, 0.059]} />
+                    <mesh geometry={nodes.platform_bar_blue.geometry} material={materials.emission_red} position={[0, -0.341, 0]} rotation={[Math.PI, 0, Math.PI / 2]} scale={[0.059, 5.2, 0.059]} />
+                    <mesh geometry={nodes.platform_内胎.geometry} material={materials['Material.002']} position={[0, -1, 0]} scale={[2.265, 1, 2.265]} >
+                        <mesh geometry={nodes.Cylinder003.geometry} material={materials['Material.001']} />
+                    </mesh>
+                </group>
 
-            {/* </GyroControlledModel> */}
+            </GyroControlledModel>
         </group>
     )
 }
