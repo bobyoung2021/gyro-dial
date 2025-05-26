@@ -14,15 +14,15 @@ export interface TimeMap {
 }
 
 function App() {
-  // useEffect(() => {
-  //   try {
-  //     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  //     // @ts-ignore
-  //     Loader?.postMessage(JSON.stringify({ loading: false }))
-  //   } catch (e) {
-  //     console.error(e)
-  //   }
-  // }, [])
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      Loader?.postMessage(JSON.stringify({ loading: false }))
+    } catch (e) {
+      console.error(e)
+    }
+  }, [])
   const [timeData, setTimeData] = useState({
     date: '',
     month: '',

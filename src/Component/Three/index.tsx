@@ -4,16 +4,18 @@ import { Environment, Line, OrbitControls, PerspectiveCamera } from '@react-thre
 import { useRef } from 'react'
 import { Bloom, EffectComposer, Select } from '@react-three/postprocessing'
 import hdrUrl from '../../assets/studio.hdr?url'
+import { PerspectiveCamera as PerspectiveCameraType } from 'three'
+import { OrbitControls as OrbitControlsType } from 'three-stdlib'
 
 export const Three = () => {
-    const cameraRef = useRef(null);
-    const controlsRef = useRef(null);
-
+    const cameraRef = useRef<PerspectiveCameraType>(null);
+    const controlsRef = useRef<OrbitControlsType>(null);
     function handleOrientation() {
-        console.log('position', cameraRef.current.position);
-        console.log('rotation', cameraRef.current.rotation);
-        console.log('rotation', controlsRef.current.target);
-
+        if (cameraRef.current && controlsRef.current) {
+            console.log('position', cameraRef.current.position);
+            console.log('rotation', cameraRef.current.rotation);
+            console.log('rotation', controlsRef.current.target);
+        }
     }
 
 
@@ -41,7 +43,7 @@ export const Three = () => {
             <OrbitControls
                 ref={controlsRef}
                 target={[0, 0, 0]}
-                camera={cameraRef.current}
+                camera={cameraRef.current || undefined}
                 enabled={false}
             />
             <TaperedDashedLine />

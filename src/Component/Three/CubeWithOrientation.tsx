@@ -103,8 +103,9 @@ const GyroControlledModel: React.FC<GyroControlledModelProps> = ({
             // 更新显示值
             setValue({
                 pitchValue: Math.floor(THREE.MathUtils.radToDeg(pitch) + 91),
-                yawValue: Math.floor(THREE.MathUtils.radToDeg(yaw)),
-                rollValue: Math.floor(THREE.MathUtils.radToDeg(yaw) - 300)
+                pitchLabel: 'Pitch',
+                rollValue: Math.floor(THREE.MathUtils.radToDeg(yaw) - 300),
+                rollLabell: 'Roll'
             });
             // 
             //

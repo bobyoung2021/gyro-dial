@@ -1,18 +1,17 @@
-import PitchIndicator from './Card';
 import styles from './Clock.module.scss';
 import { Three } from './Three';
 
 interface ClockProps {
     date: string,
     month: string,
-    lunarDate: string, // 添加农历日期,
+    lunarDate: string,
     weekday: string,
     hours: number,
     minutes: number,
     seconds: number,
 }
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const Clock: React.FC<ClockProps> = (currentTime) => {
+const Clock: React.FC<ClockProps> = () => {
 
     // const {
     //     date,
