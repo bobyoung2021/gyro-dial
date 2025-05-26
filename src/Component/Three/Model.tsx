@@ -20,7 +20,8 @@ export const Model = (props: any) => {
                     <Car />
                     {/* platform  */}
                     <group >
-                        <mesh geometry={nodes.carShadow.geometry} material={materials.carShadow} position={[0, 0.02, 0]} scale={[.85, 0, 0.8]} />
+                        <mesh geometry={nodes.carShadow.geometry} material={materials.carShadow} position={[0, 0.02, 0]} scale={[.9, 0, 0.85]} rotation={[0, Math.PI , 0]} />
+                        {/* <mesh geometry={nodes.carShadow.geometry} material={materials.carShadow} position={[0, 0.02, 0]} scale={[.85, 0, 0.8]} /> */}
                         <mesh geometry={nodes.platform_bar_orange.geometry} material={materials.emission_blue} position={[0, -0.341, 0]} rotation={[-Math.PI / 2, Math.PI / 2, 0]} scale={[0.059, 7, 0.059]} />
                         <mesh geometry={nodes.platform_bar_blue.geometry} material={materials.emission_red} position={[0, -0.341, 0]} rotation={[Math.PI, 0, Math.PI / 2]} scale={[0.059, 7, 0.059]} />
                         <mesh geometry={nodes.platform_内胎.geometry} material={materials['Material.006']} position={[0, -1, 0]} scale={[2.265, 1, 2.265]} >

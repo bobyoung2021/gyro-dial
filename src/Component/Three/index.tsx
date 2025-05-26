@@ -20,10 +20,10 @@ export const Three = () => {
     return (
         <Canvas onClick={handleOrientation}>
             <color attach="background" args={[0x111111]} />
-            <ambientLight intensity={10} />
+            <ambientLight intensity={7} />
             <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
-            <pointLight position={[2, 10, 0]} decay={0} intensity={1} />
-            <pointLight position={[0, 4, 0 - 2]} decay={0} intensity={.5} />
+            <pointLight position={[2, 10, 0]} decay={0} intensity={.1} />
+            <pointLight position={[0, 4, 0 - 2]} decay={0} intensity={.1} />
             {/* <spotLight position={[0, -4, -2]} decay={0} intensity={200} color={0xff00ff} /> */}
             <PerspectiveCamera
                 makeDefault
@@ -89,7 +89,7 @@ function TaperedDashedLine() {
         <>
             <EffectComposer multisampling={8} autoClear={false}>
                 <Bloom
-                    intensity={0.18}    // 发光强度
+                    intensity={0.1}    // 发光强度
                     luminanceThreshold={0} // 发光阈值
                     luminanceSmoothing={0.9} // 发光平滑度
                     height={300}    // 发光效果高度
